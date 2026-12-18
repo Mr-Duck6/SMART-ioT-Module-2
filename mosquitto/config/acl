@@ -1,0 +1,23 @@
+# openHAB: read all telemetry/state/status; publish commands.
+user openhab
+topic read cold/+/+/telemetry
+topic read cold/+/+/state
+topic read cold/+/+/status
+topic read cold/+/gps/telemetry
+topic read cold/+/gps/status
+topic write cold/+/+/set
+topic write cold/+/+/state
+topic write cold/+/+/status
+
+# Simulator account used by the virtual devices; write telemetry/status and read commands.
+user simulator
+topic write cold/+/+/telemetry
+topic write cold/+/+/status
+topic write cold/+/gps/telemetry
+topic write cold/+/gps/status
+topic read cold/+/+/set
+topic write cold/+/+/state
+
+# Administrator has full access.
+user coldadmin
+topic readwrite #

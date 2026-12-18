@@ -1,0 +1,45 @@
+Group gTemperatures "Temperatures"
+Number:Temperature Chamber1_Temperature "Chamber 1 [%.2f °C]" (gTemperatures) { channel="mqtt:topic:local:chamber1:temperature" }
+Number:Temperature Chamber2_Temperature "Chamber 2 [%.2f °C]" (gTemperatures) { channel="mqtt:topic:local:chamber2:temperature" }
+Number:Temperature Chamber3_Temperature "Chamber 3 [%.2f °C]" (gTemperatures) { channel="mqtt:topic:local:chamber3:temperature" }
+String Chamber1_Status "Chamber 1 status [%s]" { channel="mqtt:topic:local:chamber1:status" }
+String Chamber2_Status "Chamber 2 status [%s]" { channel="mqtt:topic:local:chamber2:status" }
+String Chamber3_Status "Chamber 3 status [%s]" { channel="mqtt:topic:local:chamber3:status" }
+
+Number PowerPresent "Mains power [MAP(yesno.map):%s]" { channel="mqtt:topic:local:power:value" }
+Number Door1 "Door 1 [MAP(openclosed.map):%s]" { channel="mqtt:topic:local:door1:value" }
+Number Door2 "Door 2 [MAP(openclosed.map):%s]" { channel="mqtt:topic:local:door2:value" }
+Number Door3 "Door 3 [MAP(openclosed.map):%s]" { channel="mqtt:topic:local:door3:value" }
+
+Number:Power Chamber1_PowerW "Compressor 1 [%.0f W]" { channel="mqtt:topic:local:compressor1:power" }
+Number:Power Chamber2_PowerW "Compressor 2 [%.0f W]" { channel="mqtt:topic:local:compressor2:power" }
+Number:Power Chamber3_PowerW "Compressor 3 [%.0f W]" { channel="mqtt:topic:local:compressor3:power" }
+Switch Compressor1 "Compressor 1" { channel="mqtt:topic:local:compressor1:command" }
+Switch Compressor2 "Compressor 2" { channel="mqtt:topic:local:compressor2:command" }
+Switch Compressor3 "Compressor 3" { channel="mqtt:topic:local:compressor3:command" }
+Switch AudibleAlarm "Audible alarm" { channel="mqtt:topic:local:buzzer:command" }
+
+Switch TemperatureAlarm "Temperature alarm"
+Switch DoorWarning "Door warning"
+Switch DoorAlarm "Door alarm"
+String PowerWarning "Power warning"
+String ViolationLog "Violation log"
+Number PowerLossSeconds "Time without power [%.0f s]"
+Number Chamber1_MinHour "Chamber 1 min last hour [%.2f °C]"
+Number Chamber1_MaxHour "Chamber 1 max last hour [%.2f °C]"
+Number Chamber1_AvgHour "Chamber 1 avg last hour [%.2f °C]"
+Number Chamber2_MinHour "Chamber 2 min last hour [%.2f °C]"
+Number Chamber2_MaxHour "Chamber 2 max last hour [%.2f °C]"
+Number Chamber2_AvgHour "Chamber 2 avg last hour [%.2f °C]"
+Number Chamber3_MinHour "Chamber 3 min last hour [%.2f °C]"
+Number Chamber3_MaxHour "Chamber 3 max last hour [%.2f °C]"
+Number Chamber3_AvgHour "Chamber 3 avg last hour [%.2f °C]"
+String AnomalyStatus "Anomaly detection [%s]"
+Number Chamber1_ZScore "Chamber 1 z-score [%.2f]"
+Number:Temperature AverageWarehouseTemperature "Average warehouse temperature [%.2f °C]"
+Location TruckLocation "Refrigerated truck location"
+String gps_position "GPS raw position" { channel="mqtt:topic:local:gps:position" }
+String GPS_Status "GPS tracker status [%s]" { channel="mqtt:topic:local:gps:status" }
+Switch ReceivingChamberReady "Receiving chamber preparation"
+
+String GeoZoneStatus "Geofence status [%s]"

@@ -1,0 +1,59 @@
+Bridge mqtt:broker:local "Cold-storage MQTT" [ host="mosquitto", secure=true, port=8883, clientID="openhab-cold-storage", keepAlive=60, qos=1 ] {
+    Thing topic chamber1 "Chamber 1" {
+        Channels:
+            Type number : temperature "Temperature" [ stateTopic="cold/warehouse/chamber1/telemetry", transformationPattern="JSONPATH:$.value" ]
+            Type string : status "Status" [ stateTopic="cold/warehouse/chamber1/status", transformationPattern="JSONPATH:$.state" ]
+    }
+    Thing topic chamber2 "Chamber 2" {
+        Channels:
+            Type number : temperature "Temperature" [ stateTopic="cold/warehouse/chamber2/telemetry", transformationPattern="JSONPATH:$.value" ]
+            Type string : status "Status" [ stateTopic="cold/warehouse/chamber2/status", transformationPattern="JSONPATH:$.state" ]
+    }
+    Thing topic chamber3 "Chamber 3" {
+        Channels:
+            Type number : temperature "Temperature" [ stateTopic="cold/warehouse/chamber3/telemetry", transformationPattern="JSONPATH:$.value" ]
+            Type string : status "Status" [ stateTopic="cold/warehouse/chamber3/status", transformationPattern="JSONPATH:$.state" ]
+    }
+    Thing topic power "Mains power" {
+        Channels:
+            Type number : value "Power present" [ stateTopic="cold/warehouse/power/telemetry", transformationPattern="JSONPATH:$.value" ]
+    }
+    Thing topic door1 "Door 1" {
+        Channels:
+            Type number : value "Door" [ stateTopic="cold/warehouse/door_chamber1/telemetry", transformationPattern="JSONPATH:$.value" ]
+    }
+    Thing topic door2 "Door 2" {
+        Channels:
+            Type number : value "Door" [ stateTopic="cold/warehouse/door_chamber2/telemetry", transformationPattern="JSONPATH:$.value" ]
+    }
+    Thing topic door3 "Door 3" {
+        Channels:
+            Type number : value "Door" [ stateTopic="cold/warehouse/door_chamber3/telemetry", transformationPattern="JSONPATH:$.value" ]
+    }
+    Thing topic compressor1 "Compressor 1" {
+        Channels:
+            Type number : power "Power" [ stateTopic="cold/warehouse/compressor_chamber1/telemetry", transformationPattern="JSONPATH:$.value" ]
+            Type switch : command "Command" [ commandTopic="cold/warehouse/compressor_chamber1/set", formatBeforePublish="{\"state\":\"%s\"}" ]
+            Type string : status "Status" [ stateTopic="cold/warehouse/compressor_chamber1/state", transformationPattern="JSONPATH:$.state" ]
+    }
+    Thing topic compressor2 "Compressor 2" {
+        Channels:
+            Type number : power "Power" [ stateTopic="cold/warehouse/compressor_chamber2/telemetry", transformationPattern="JSONPATH:$.value" ]
+            Type switch : command "Command" [ commandTopic="cold/warehouse/compressor_chamber2/set", formatBeforePublish="{\"state\":\"%s\"}" ]
+    }
+    Thing topic compressor3 "Compressor 3" {
+        Channels:
+            Type number : power "Power" [ stateTopic="cold/warehouse/compressor_chamber3/telemetry", transformationPattern="JSONPATH:$.value" ]
+            Type switch : command "Command" [ commandTopic="cold/warehouse/compressor_chamber3/set", formatBeforePublish="{\"state\":\"%s\"}" ]
+    }
+    Thing topic buzzer "Audible alarm" {
+        Channels:
+            Type switch : command "Buzzer" [ commandTopic="cold/warehouse/buzzer/set", formatBeforePublish="{\"state\":\"%s\"}" ]
+    }
+    Thing topic gps "Refrigerated truck GPS" {
+        Channels:
+            Type string : position "GPS JSON" [ stateTopic="cold/warehouse/gps/telemetry" ]
+        Channels:
+            Type string : status "GPS status" [ stateTopic="cold/warehouse/gps/status", transformationPattern="JSONPATH:$.state" ]
+    }
+}

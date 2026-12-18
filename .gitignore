@@ -1,0 +1,11 @@
+.env
+certs/generated/*
+!certs/generated/.gitkeep
+*.key
+*.pem
+__pycache__/
+*.pyc
+.vscode/
+
+openhab/conf/things/coldstorage.things
+openhab/conf/truststore.jks

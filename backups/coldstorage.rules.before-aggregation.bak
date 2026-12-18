@@ -1,0 +1,381 @@
+import org.openhab.core.library.types.PointType
+
+var Timer tTemp1 = null
+var Timer tTemp2 = null
+var Timer tTemp3 = null
+var Timer tDoor1Warn = null
+var Timer tDoor1Alarm = null
+var Timer tDoor2Warn = null
+var Timer tDoor2Alarm = null
+var Timer tDoor3Warn = null
+var Timer tDoor3Alarm = null
+var Timer tPower = null
+var long powerLostAt = 0
+
+var java.util.ArrayList<Double> hist1 = new java.util.ArrayList<Double>()
+var java.util.ArrayList<Double> hist2 = new java.util.ArrayList<Double>()
+var java.util.ArrayList<Double> hist3 = new java.util.ArrayList<Double>()
+var java.util.ArrayList<Long> hist1Times = new java.util.ArrayList<Long>()
+var java.util.ArrayList<Long> hist2Times = new java.util.ArrayList<Long>()
+var java.util.ArrayList<Long> hist3Times = new java.util.ArrayList<Long>()
+
+var long lastGpsArrival = 0
+
+rule "Temperature out of range chamber 1 sustained"
+when
+    Item Chamber1_Temperature changed
+then
+    if (Chamber1_Temperature.state instanceof Number) {
+        val v = (Chamber1_Temperature.state as Number).doubleValue
+        if (v < 2 || v > 8) {
+            if (tTemp1 === null) {
+                tTemp1 = createTimer(now.plusSeconds(300), [ |
+                    TemperatureAlarm.postUpdate(ON)
+                    AudibleAlarm.sendCommand(ON)
+                    ViolationLog.postUpdate(
+                        (if (ViolationLog.state == NULL || ViolationLog.state == UNDEF) "" else ViolationLog.state.toString + "\n") +
+                        now.toString + " - Chamber 1 temperature out of range: " + v + " °C"
+                    )
+                    tTemp1 = null
+                ])
+            }
+        } else {
+            if (tTemp1 !== null) {
+                tTemp1.cancel
+                tTemp1 = null
+            }
+        }
+    }
+end
+
+rule "Temperature out of range chamber 2 sustained"
+when
+    Item Chamber2_Temperature changed
+then
+    if (Chamber2_Temperature.state instanceof Number) {
+        val v = (Chamber2_Temperature.state as Number).doubleValue
+        if (v < 2 || v > 8) {
+            if (tTemp2 === null) {
+                tTemp2 = createTimer(now.plusSeconds(300), [ |
+                    TemperatureAlarm.postUpdate(ON)
+                    AudibleAlarm.sendCommand(ON)
+                    ViolationLog.postUpdate(
+                        (if (ViolationLog.state == NULL || ViolationLog.state == UNDEF) "" else ViolationLog.state.toString + "\n") +
+                        now.toString + " - Chamber 2 temperature out of range: " + v + " °C"
+                    )
+                    tTemp2 = null
+                ])
+            }
+        } else {
+            if (tTemp2 !== null) {
+                tTemp2.cancel
+                tTemp2 = null
+            }
+        }
+    }
+end
+
+rule "Temperature out of range chamber 3 sustained"
+when
+    Item Chamber3_Temperature changed
+then
+    if (Chamber3_Temperature.state instanceof Number) {
+        val v = (Chamber3_Temperature.state as Number).doubleValue
+        if (v < 2 || v > 8) {
+            if (tTemp3 === null) {
+                tTemp3 = createTimer(now.plusSeconds(300), [ |
+                    TemperatureAlarm.postUpdate(ON)
+                    AudibleAlarm.sendCommand(ON)
+                    ViolationLog.postUpdate(
+                        (if (ViolationLog.state == NULL || ViolationLog.state == UNDEF) "" else ViolationLog.state.toString + "\n") +
+                        now.toString + " - Chamber 3 temperature out of range: " + v + " °C"
+                    )
+                    tTemp3 = null
+                ])
+            }
+        } else {
+            if (tTemp3 !== null) {
+                tTemp3.cancel
+                tTemp3 = null
+            }
+        }
+    }
+end
+
+rule "Door open warning and alarm chamber 1"
+when
+    Item Door1 changed
+then
+    logInfo("coldstorage", "Door1 rule triggered, state=" + Door1.state)
+
+    if (Door1.state instanceof Number &&
+        (Door1.state as Number).intValue == 1) {
+
+        if (tDoor1Warn === null) {
+            tDoor1Warn = createTimer(now.plusSeconds(120), [ |
+                logInfo("coldstorage", "Door1 warning timer fired")
+                DoorWarning.postUpdate(ON)
+                tDoor1Warn = null
+            ])
+        }
+
+        if (tDoor1Alarm === null) {
+            tDoor1Alarm = createTimer(now.plusSeconds(300), [ |
+                logInfo("coldstorage", "Door1 alarm timer fired")
+                DoorAlarm.postUpdate(ON)
+                AudibleAlarm.sendCommand(ON)
+                ViolationLog.postUpdate(
+                    (if (ViolationLog.state == NULL || ViolationLog.state == UNDEF) "" else ViolationLog.state.toString + "\n") +
+                    now.toString + " - Chamber 1 door open too long"
+                )
+                tDoor1Alarm = null
+            ])
+        }
+
+    } else {
+        if (tDoor1Warn !== null) {
+            tDoor1Warn.cancel
+            tDoor1Warn = null
+        }
+
+        if (tDoor1Alarm !== null) {
+            tDoor1Alarm.cancel
+            tDoor1Alarm = null
+        }
+
+        DoorWarning.postUpdate(OFF)
+        DoorAlarm.postUpdate(OFF)
+    }
+end
+
+rule "Door open warning and alarm chamber 2"
+when
+    Item Door2 changed
+then
+    logInfo("coldstorage", "Door2 rule triggered, state=" + Door2.state)
+
+    if (Door2.state instanceof Number &&
+        (Door2.state as Number).intValue == 1) {
+
+        if (tDoor2Warn === null) {
+            tDoor2Warn = createTimer(now.plusSeconds(120), [ |
+                logInfo("coldstorage", "Door2 warning timer fired")
+                DoorWarning.postUpdate(ON)
+                tDoor2Warn = null
+            ])
+        }
+
+        if (tDoor2Alarm === null) {
+            tDoor2Alarm = createTimer(now.plusSeconds(300), [ |
+                logInfo("coldstorage", "Door2 alarm timer fired")
+                DoorAlarm.postUpdate(ON)
+                AudibleAlarm.sendCommand(ON)
+                ViolationLog.postUpdate(
+                    (if (ViolationLog.state == NULL || ViolationLog.state == UNDEF) "" else ViolationLog.state.toString + "\n") +
+                    now.toString + " - Chamber 2 door open too long"
+                )
+                tDoor2Alarm = null
+            ])
+        }
+
+    } else {
+        if (tDoor2Warn !== null) {
+            tDoor2Warn.cancel
+            tDoor2Warn = null
+        }
+
+        if (tDoor2Alarm !== null) {
+            tDoor2Alarm.cancel
+            tDoor2Alarm = null
+        }
+
+        DoorWarning.postUpdate(OFF)
+        DoorAlarm.postUpdate(OFF)
+    }
+end
+
+rule "Door open warning and alarm chamber 3"
+when
+    Item Door3 changed
+then
+    logInfo("coldstorage", "Door3 rule triggered, state=" + Door3.state)
+
+    if (Door3.state instanceof Number &&
+        (Door3.state as Number).intValue == 1) {
+
+        if (tDoor3Warn === null) {
+            tDoor3Warn = createTimer(now.plusSeconds(120), [ |
+                logInfo("coldstorage", "Door3 warning timer fired")
+                DoorWarning.postUpdate(ON)
+                tDoor3Warn = null
+            ])
+        }
+
+        if (tDoor3Alarm === null) {
+            tDoor3Alarm = createTimer(now.plusSeconds(300), [ |
+                logInfo("coldstorage", "Door3 alarm timer fired")
+                DoorAlarm.postUpdate(ON)
+                AudibleAlarm.sendCommand(ON)
+                ViolationLog.postUpdate(
+                    (if (ViolationLog.state == NULL || ViolationLog.state == UNDEF) "" else ViolationLog.state.toString + "\n") +
+                    now.toString + " - Chamber 3 door open too long"
+                )
+                tDoor3Alarm = null
+            ])
+        }
+
+    } else {
+        if (tDoor3Warn !== null) {
+            tDoor3Warn.cancel
+            tDoor3Warn = null
+        }
+
+        if (tDoor3Alarm !== null) {
+            tDoor3Alarm.cancel
+            tDoor3Alarm = null
+        }
+
+        DoorWarning.postUpdate(OFF)
+        DoorAlarm.postUpdate(OFF)
+    }
+end
+
+rule "Power loss staff warning and elapsed counter"
+when
+    Item PowerPresent changed
+then
+    if (PowerPresent.state == 0) {
+        powerLostAt = now.toInstant.toEpochMilli
+        PowerWarning.postUpdate("Не відчиняти камери")
+
+        if (tPower === null) {
+            tPower = createTimer(now.plusSeconds(1), [ |
+                if (PowerPresent.state == 0 && powerLostAt > 0) {
+                    PowerLossSeconds.postUpdate(
+                        ((now.toInstant.toEpochMilli - powerLostAt) / 1000) as Number
+                    )
+                    tPower.reschedule(now.plusSeconds(1))
+                } else {
+                    tPower = null
+                }
+            ])
+        }
+    } else {
+        powerLostAt = 0
+        PowerWarning.postUpdate("Живлення відновлено")
+        PowerLossSeconds.postUpdate(0)
+
+        if (tPower !== null) {
+            tPower.cancel
+            tPower = null
+        }
+    }
+end
+
+rule "Hourly aggregates and anomaly detection"
+when
+    Time cron "0/30 * * * * ?" or
+    Item Chamber1_Temperature changed or
+    Item Chamber2_Temperature changed or
+    Item Chamber3_Temperature changed
+then
+    val aState = Chamber1_Temperature.state
+    val bState = Chamber2_Temperature.state
+    val cState = Chamber3_Temperature.state
+
+    var Number a = null
+    var Number b = null
+    var Number c = null
+
+    if (aState instanceof Number) a = aState as Number
+    if (bState instanceof Number) b = bState as Number
+    if (cState instanceof Number) c = cState as Number
+
+    if (a !== null && a.doubleValue >= -40 && a.doubleValue <= 60) {
+        hist1.add(a.doubleValue)
+        while (hist1.size > 720) hist1.remove(0)
+    }
+
+    if (b !== null && b.doubleValue >= -40 && b.doubleValue <= 60) {
+        hist2.add(b.doubleValue)
+        while (hist2.size > 720) hist2.remove(0)
+    }
+
+    if (c !== null && c.doubleValue >= -40 && c.doubleValue <= 60) {
+        hist3.add(c.doubleValue)
+        while (hist3.size > 720) hist3.remove(0)
+    }
+
+    if (hist1.size > 0) {
+        val mn = hist1.stream().mapToDouble[x | x].min().getAsDouble
+        val mx = hist1.stream().mapToDouble[x | x].max().getAsDouble
+        val av = hist1.stream().mapToDouble[x | x].average().getAsDouble
+
+        Chamber1_MinHour.postUpdate(mn)
+        Chamber1_MaxHour.postUpdate(mx)
+        Chamber1_AvgHour.postUpdate(av)
+
+        val sd = Math.sqrt(
+            hist1.stream().mapToDouble[x | Math.pow(x - av, 2)].average().getAsDouble
+        )
+
+        if (a !== null && sd > 0.03 && Math.abs(a.doubleValue - av) / sd > 3) {
+            AnomalyStatus.postUpdate("Аномалія: камера 1, z-score > 3")
+            AudibleAlarm.sendCommand(ON)
+        }
+    }
+
+    if (hist2.size > 0) {
+        Chamber2_MinHour.postUpdate(hist2.stream().mapToDouble[x | x].min().getAsDouble)
+        Chamber2_MaxHour.postUpdate(hist2.stream().mapToDouble[x | x].max().getAsDouble)
+        Chamber2_AvgHour.postUpdate(hist2.stream().mapToDouble[x | x].average().getAsDouble)
+    }
+
+    if (hist3.size > 0) {
+        Chamber3_MinHour.postUpdate(hist3.stream().mapToDouble[x | x].min().getAsDouble)
+        Chamber3_MaxHour.postUpdate(hist3.stream().mapToDouble[x | x].max().getAsDouble)
+        Chamber3_AvgHour.postUpdate(hist3.stream().mapToDouble[x | x].average().getAsDouble)
+    }
+
+    if (a !== null && b !== null && c !== null) {
+        AverageWarehouseTemperature.postUpdate(
+            (a.doubleValue + b.doubleValue + c.doubleValue) / 3
+        )
+    }
+end
+
+rule "GPS geofence arrival and departure"
+when
+    Item gps_position received update
+then
+    val payload = gps_position.state.toString
+
+    if (payload.contains("\"lat\":") &&
+        payload.contains(",\"lon\":") &&
+        payload.contains(",\"speed")) {
+
+        val lat = Double.parseDouble(
+            payload.substring(payload.indexOf("\"lat\":") + 6, payload.indexOf(",\"lon\""))
+        )
+        val lon = Double.parseDouble(
+            payload.substring(payload.indexOf("\"lon\":") + 6, payload.indexOf(",\"speed"))
+        )
+
+        TruckLocation.postUpdate(new PointType(lat, lon))
+
+        val inside = (lat > 50.454 && lat < 50.457 &&
+                      lon > 30.529 && lon < 30.533)
+
+        if (inside && GeoZoneStatus.state.toString != "inside") {
+            GeoZoneStatus.postUpdate("inside")
+            ReceivingChamberReady.sendCommand(ON)
+            ViolationLog.postUpdate(
+                (if (ViolationLog.state == NULL || ViolationLog.state == UNDEF) "" else ViolationLog.state.toString + "\n") +
+                now.toString + " - Refrigerated truck entered receiving geofence; prepare chamber"
+            )
+        } else if (!inside && GeoZoneStatus.state.toString == "inside") {
+            GeoZoneStatus.postUpdate("outside")
+            ReceivingChamberReady.sendCommand(OFF)
+        }
+    }
+end

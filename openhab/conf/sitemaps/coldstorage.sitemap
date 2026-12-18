@@ -1,0 +1,52 @@
+sitemap coldstorage label="Cold-storage medicine warehouse" {
+  Frame label="Chambers" {
+    Text item=Chamber1_Temperature
+    Text item=Chamber2_Temperature
+    Text item=Chamber3_Temperature
+    Text item=AverageWarehouseTemperature
+    Text item=Chamber1_Status
+    Text item=Chamber2_Status
+    Text item=Chamber3_Status
+  }
+  Frame label="Doors, power and alarms" {
+    Text item=Door1
+    Text item=Door2
+    Text item=Door3
+    Text item=PowerPresent
+    Text item=PowerWarning
+    Text item=PowerLossSeconds
+    Text item=TemperatureAlarm
+    Text item=DoorWarning
+    Text item=DoorAlarm
+    Text item=ViolationLog
+  }
+  Frame label="Actuators" {
+    Switch item=Compressor1
+    Switch item=Compressor2
+    Switch item=Compressor3
+    Switch item=AudibleAlarm
+  }
+  Frame label="Analytics" {
+    Text item=Chamber1_MinHour
+    Text item=Chamber1_MaxHour
+    Text item=Chamber1_AvgHour
+    Text item=Chamber2_MinHour
+    Text item=Chamber2_MaxHour
+    Text item=Chamber2_AvgHour
+    Text item=Chamber3_MinHour
+    Text item=Chamber3_MaxHour
+    Text item=Chamber3_AvgHour
+    Text item=AnomalyStatus
+    Text item=Chamber1_ZScore
+    Text item=Chamber2_ZScore
+    Text item=Chamber3_ZScore
+    Chart item=Chamber1_Temperature period=1h refresh=30
+    Chart item=Chamber1_AvgHour period=1h refresh=30
+  }
+  Frame label="Refrigerated truck" {
+    Mapview item=TruckLocation
+    Text item=GPS_Status
+    Text item=GeoZoneStatus
+    Switch item=ReceivingChamberReady
+  }
+}
