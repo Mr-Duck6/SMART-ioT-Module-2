@@ -1,6 +1,6 @@
 # IoT SMART: холодильний склад медикаментів (варіант 6)
 
-Відео демонстрації: https://drive.google.com/file/d/1r2dms55ijmSrty548KA1nW_0qqIXg0FQ/view?usp=drive_link 
+Відео демонстрації: git remote add origin https://github.com/Mr-Duck6/SMART-ioT-Module-2.git
 
 ## Архітектура
 ```mermaid
